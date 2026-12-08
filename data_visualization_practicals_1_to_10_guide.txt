@@ -1,0 +1,318 @@
+================================================================================
+M.SC. COMPUTER SCIENCE (NEP) - SEMESTER III | DATA VISUALIZATION (ELECTIVE - II)
+COMPLETE STEP-BY-STEP PRACTICAL MANUAL (PRACTICALS 1 TO 10)
+================================================================================
+
+OVERVIEW OF PRACTICALS:
+1.  Create Charts and Reports in Power BI (Power BI Desktop | Superstore)
+2.  Time Intelligence and Data Analysis Functions with DAX (Power BI | Superstore)
+3.  Operations on Pinned Reports and Visuals using Power BI (Power BI | Superstore)
+4.  Create One-Dimensional Data using Series and Operations (Python Pandas)
+5.  Reshaping Hierarchical Data and Pivoting DataFrame Data (Python Pandas)
+6.  Connecting, Extracting Data & Creating Parameters in Tableau (Tableau | Superstore)
+7.  Designing Tableau Dashboards for Different Displays and Devices (Tableau | COVID-19)
+8.  Create a Trend Model using Data and Use it for Forecasting (Tableau | COVID-19)
+9.  Creating Geospatial Feature Maps using Geospatial Data (Tableau | Superstore)
+10. Create Dashboard and Storytelling using Tableau (Tableau | COVID-19)
+
+================================================================================
+PRACTICAL 1: CREATE CHARTS AND REPORTS IN POWER BI
+================================================================================
+Aim: Create Charts and Reports in Power BI using the Superstore dataset (2016-2019).
+
+Step 1: Load the Superstore Dataset
+1. Open Power BI Desktop and click "Get data" > "Excel workbook".
+2. Browse to "Sample - Superstore.xlsx" and click "Open".
+3. In the Navigator window, check the box next to "Orders" and click "Load".
+
+Step 2: Build the Four Visuals
+1. Chart 1 - Stacked Bar Chart (Count of Order by Customer Segment):
+   - In the Visualizations pane, select the "Stacked bar chart" icon (first row, first icon - do NOT pick the 100% Stacked bar chart).
+   - Drag "Segment" (or "Customer Segment") into the Y-axis well.
+   - Drag "Order ID" into the X-axis well, click its dropdown arrow, and select "Count".
+   - Open "Format your visual" (paintbrush icon) and toggle "Data labels" to On.
+
+2. Chart 2 - Funnel Chart (Sum of Profit by Product Category):
+   - Click an empty space on the canvas and select the "Funnel" icon.
+   - Drag "Category" into the Category well and "Profit" into the Values well (ensure aggregation is Sum).
+
+3. Chart 3 - Donut Chart (Sum of Sales by Region):
+   - Click an empty space on the canvas and select the "Donut chart" icon.
+   - Drag "Region" into Legend and "Sales" into Values.
+   - Under Format your visual > Detail labels, set Label contents to "Data value, percent of total".
+
+4. Chart 4 - Stacked Column Chart (Sum of Sales by Product Container):
+   - Click an empty space on the canvas and select the "Stacked column chart" icon (first row, second icon).
+   - Drag "Product Container" (or "Sub-Category" if using the standard Superstore file) into X-axis and "Sales" into Y-axis.
+   - Toggle "Data labels" to On.
+
+================================================================================
+PRACTICAL 2: TIME INTELLIGENCE AND DATA ANALYSIS FUNCTIONS WITH DAX
+================================================================================
+Aim: Perform Profit Category Classification, Group By/Summarize, and Month-over-Month (MoM) Growth analysis using DAX in Power BI.
+
+1. Profit Category Classification (Calculated Column + Column Chart)
+   - Select the "Orders" table in the right Data pane, go to Table tools > New column, and enter:
+
+     Profit Category = IF(Orders[Profit] > 100, "High", "Low")
+
+   - Select the "Stacked column chart" icon on the canvas. Drag "Profit Category" to X-axis and "Sales" to Y-axis. Turn Data labels On.
+
+2. Group By and Summarize (Calculated Table + Matrix)
+   - Go to Modeling > New table in the top ribbon and enter:
+
+     Category Summary = 
+     SUMMARIZE(
+         Orders,
+         Orders[Category],
+         Orders[Sub-Category],
+         "Total Sales", SUM(Orders[Sales]),
+         "Total Profit", SUM(Orders[Profit])
+     )
+
+   - Select the "Matrix" visual icon. From Category Summary, drag "Category" and then "Sub-Category" into Rows, and drag "Total Sales" and "Total Profit" into Values.
+   - Click the "Expand all down one level in the hierarchy" forked-arrow icon at the top-right of the Matrix header.
+
+3. Month-over-Month (MoM) Growth (Measure + Line Chart)
+   - Right-click Orders > New measure and enter:
+
+     MoM Growth = 
+     VAR MaxDate = MAX(Orders[Order Date])
+     VAR CurrentMonthSales = 
+         CALCULATE(
+             SUM(Orders[Sales]),
+             MONTH(Orders[Order Date]) = MONTH(MaxDate) && YEAR(Orders[Order Date]) = YEAR(MaxDate)
+         )
+     VAR PreviousMonthSales = 
+         CALCULATE(
+             SUM(Orders[Sales]),
+             MONTH(Orders[Order Date]) = MONTH(MaxDate) - 1 && YEAR(Orders[Order Date]) = YEAR(MaxDate)
+         )
+     RETURN
+         DIVIDE(
+             CurrentMonthSales - PreviousMonthSales,
+             PreviousMonthSales,
+             0
+         )
+
+   - Select the "Line chart" icon. Drag "Order Date" to X-axis (remove Quarter, Month, and Day so only Year stays) and drag "MoM Growth" to Y-axis. Toggle Data labels On.
+
+================================================================================
+PRACTICAL 3: OPERATIONS ON PINNED REPORTS AND VISUALS USING POWER BI
+================================================================================
+Aim: Design a multi-visual Sample Super Profit Report dashboard with KPI cards, slicers, matrix, bar, line, and donut charts, and pin visuals to a dashboard.
+
+Step 1: Build the Multi-Visual Report Page
+1. Page Title: Go to Insert > Text box, place it across the top, and type "Sample Super Profit Report".
+2. State Slicer: Add a Slicer visual on the left edge and drag "State" into the Field well.
+3. Three KPI Cards (Top Row): Add three Card visuals side-by-side displaying Sales (Sum), Profit (Sum), and Quantity (Sum).
+4. Profit Matrix (Bottom-Left): Add a Matrix visual with "Sub-Category" in Rows, "Region" in Columns, and "Profit" in Values.
+5. Profit by Year and Quarter (Center Top): Add a Line chart with "Order Date" (Year/Quarter hierarchy) on X-axis and "Profit" on Y-axis.
+6. Profit by Sub-Category (Center Bottom): Add a Stacked bar chart with "Sub-Category" on Y-axis and "Profit" on X-axis.
+7. Three Donut Charts (Right Column): Add three stacked Donut charts showing Profit by Region, Profit by Segment, and Profit by Category (each field in Legend and Profit in Values).
+
+Step 2: Publish and Pin Visuals
+1. Save the report (Ctrl + S) and click Publish on the Home ribbon to upload to My Workspace in Power BI Service (requires a college/work Microsoft account).
+2. Open your report in Power BI Service, hover over any visual, click the "Pin visual" (thumbtack) icon, and pin it to a new or existing dashboard.
+
+================================================================================
+PRACTICAL 4: ONE-DIMENSIONAL DATA USING PANDAS SERIES
+================================================================================
+Aim: Set up a Python virtual environment and perform indexing, mathematical, aggregation, slicing, conditional, and custom function operations on a Pandas Series.
+
+Step 1: Virtual Environment (venv) & Library Setup
+Open Command Prompt or VS Code Terminal and run:
+  mkdir DV_Practicals
+  cd DV_Practicals
+  python -m venv venv
+  venv\Scripts\activate
+  pip install pandas numpy jupyter notebook ipykernel
+
+Step 2: Complete Python Script (practical_4.py)
+--------------------------------------------------------------------------------
+import pandas as pd
+import numpy as np
+
+# 1. Creating a Pandas Series
+data = [10, 20, 30, 40, 50]
+series = pd.Series(data)
+print("Original Series:\n", series)
+
+# 2. Accessing elements
+print("\nElement at index 2:", series[2])
+print("Element at index 4:", series[4])
+
+# 3. Mathematical Operations
+print("\nAdding 5:\n", series + 5)
+print("\nSubtracting 10:\n", series - 10)
+print("\nMultiplying by 2:\n", series * 2)
+print("\nDividing by 5:\n", series / 5)
+print("\nSquare:\n", series ** 2)
+
+# 4. Aggregation Operations
+print("\nSum:", series.sum())
+print("Mean:", series.mean())
+print("Min:", series.min())
+print("Max:", series.max())
+
+# 5. Indexing, Slicing & Conditional Selection
+print("\nSlicing index 1 to 3:\n", series[1:4])
+print("\nElements greater than 20:\n", series[series > 20])
+
+# 6. Custom Function, Sorting & NaN Check
+def subtract_three(x):
+    return x - 3
+
+print("\nCustom Function (x - 3):\n", series.apply(subtract_three))
+print("\nSorted Ascending:\n", series.sort_values())
+print("\nCheck NaN:\n", series.isna())
+--------------------------------------------------------------------------------
+
+================================================================================
+PRACTICAL 5: RESHAPING HIERARCHICAL DATA AND PIVOTING DATAFRAMES
+================================================================================
+Aim: Perform pivot(), pivot_table(), melt(), stack(), and unstack() operations in Pandas.
+
+Complete Python Script (practical_5.py)
+--------------------------------------------------------------------------------
+import pandas as pd
+import numpy as np
+
+data = {
+    'Date': ['2024-01-01', '2024-01-01', '2024-01-02', '2024-01-02', '2024-01-03', '2024-01-03'],
+    'City': ['New York', 'Los Angeles', 'New York', 'Los Angeles', 'New York', 'Los Angeles'],
+    'Temperature': [32, 75, 30, 72, 28, 70],
+    'Humidity': [80, 10, 85, 15, 90, 12]
+}
+df = pd.DataFrame(data)
+print("Original DataFrame:\n", df)
+
+# 1. Pivoting DataFrame using pivot()
+pivot_df = df.pivot(index='Date', columns='City', values=['Temperature', 'Humidity'])
+print("\n1. Pivoted DataFrame:\n", pivot_df)
+
+# 2. Pivoting DataFrame using pivot_table() with aggregation
+data_agg = {
+    'Date': ['2024-01-01', '2024-01-01', '2024-01-02', '2024-01-02', '2024-01-03', '2024-01-03'],
+    'City': ['New York', 'New York', 'Los Angeles', 'Los Angeles', 'New York', 'New York'],
+    'Temperature': [32, 35, 72, 74, 28, 30],
+    'Humidity': [80, 78, 15, 18, 90, 92]
+}
+df_agg = pd.DataFrame(data_agg)
+pivot_table_df = df_agg.pivot_table(
+    index='Date', columns='City', values=['Temperature', 'Humidity'], aggfunc='mean'
+)
+print("\n2. Pivot Table DataFrame (with aggregation):\n", pivot_table_df)
+
+# 3. Melting DataFrame (Unpivoting)
+melted_df = df.melt(
+    id_vars=['Date', 'City'], value_vars=['Temperature', 'Humidity'],
+    var_name='Metric', value_name='Value'
+)
+print("\n3. Melted DataFrame:\n", melted_df)
+
+# 4. Stacking and Unstacking DataFrame (Hierarchical Reshaping)
+df_stacked = df.set_index(['Date', 'City'])
+stacked_df = df_stacked.stack()
+print("\n4a. Stacked DataFrame:\n", stacked_df)
+
+unstacked_df = stacked_df.unstack()
+print("\n4b. Unstacked DataFrame:\n", unstacked_df)
+--------------------------------------------------------------------------------
+
+================================================================================
+PRACTICAL 6: CONNECTING, EXTRACTING DATA & CREATING PARAMETERS IN TABLEAU
+================================================================================
+Aim: Connect to Superstore data in Tableau Desktop, create a local .hyper extract, and build a dynamic Top N Sub-Categories chart using parameters and calculated fields.
+
+Step 1: Connect and Save an Extract (.hyper)
+1. Open Tableau Desktop. Under Connect > To a File, click "Microsoft Excel" and open "Sample - Superstore.xlsx".
+2. Drag the "Orders" sheet into the center canvas to preview the columns.
+3. In the top-right corner under Connection, select "Extract" instead of Live.
+4. Click the orange "Sheet 1" tab at the bottom-left. When the "Save Extract As" popup opens, save the .hyper file locally.
+
+Step 2: Build the Dynamic Top N Chart
+1. Base Chart: Drag "Sales" to Columns and "Sub-Category" to Rows. Click the Sort Descending icon on the top toolbar.
+2. Create Parameter: Click the small downward arrow next to the Data Search box > Create Parameter.
+   - Name = Top N
+   - Data type = Integer
+   - Current value = 5
+   - Allowable values = Range (Minimum 1, Maximum 20, Step size 1)
+   - Click OK. Right-click Top N at the bottom-left > Show Parameter.
+3. Create Rank Field: Click downward arrow > Create Calculated Field, name it "Sales Rank", and enter:
+   RANK(SUM([Sales]), 'desc')
+4. Create Filter Field: Click downward arrow > Create Calculated Field, name it "Top N Filter", and enter:
+   [Sales Rank] <= [Top N]
+5. Apply Filter: Drag "Top N Filter" into the Filters shelf, check True, and click OK. (Close the "Show Me" panel on the top-right if it hides the Top N control box.)
+
+================================================================================
+PRACTICAL 7: DESIGNING TABLEAU DASHBOARDS FOR DIFFERENT DISPLAYS AND DEVICES
+================================================================================
+Aim: Integrate COVID-19 India CSV datasets, build three sheets, combine them into a dashboard, and configure Desktop, Tablet, and Phone layouts.
+
+Step 1: Connect and Relate the COVID-19 CSV Files
+1. Download and extract the COVID-19 India dataset folder containing state_level_latest.csv, state_level_daily.csv, and tests_state_wise.csv.
+2. In Tableau Desktop, click Connect > Text file and open "state_level_latest.csv".
+3. Drag "state_level_daily.csv" onto the canvas next to it. In the relationship panel below, match State (left) = State Name (right).
+4. Drag "tests_state_wise.csv" onto the canvas and match State (left) = State (right).
+
+Step 2: Create the Three Sheets
+1. Sheet 1 - Daily COVID Cases (Line Chart): Drag "Date" (from state_level_daily.csv) to Columns (set dropdown to Day) and "Confirmed" to Rows.
+2. Sheet 2 - State-wise Latest Confirmed Cases (Bar Chart): Open a new sheet (+). Drag "Confirmed" (from state_level_latest.csv) to Columns and Color, and "State" to Rows. Sort descending.
+3. Sheet 3 - State-wise COVID Testing (Bar Chart): Open a new sheet (+). Drag "Total Tested" (from tests_state_wise.csv) to Columns and Color (set to Green), and "State" to Rows. Sort descending.
+
+Step 3: Combine into Dashboard & Configure Device Layouts
+1. Click the "New Dashboard" icon at the bottom toolbar. Drag Sheet 1 across the top half, Sheet 2 to the bottom-left, and Sheet 3 to the bottom-right.
+2. In the top menu bar, click Dashboard > Device Layouts > Add Desktop. Repeat to click Add Tablet and Add Phone.
+3. Click Desktop, Tablet, and Phone in the top-left Dashboard sidebar to preview each screen layout.
+
+================================================================================
+PRACTICAL 8: CREATE A TREND MODEL USING DATA AND USE IT FOR FORECASTING
+================================================================================
+Aim: Build a monthly trend model of positive COVID-19 cases and apply Tableau's exponential smoothing forecast model.
+
+Step-by-Step Instructions:
+1. Connect and relate state_level_latest.csv, state_level_daily.csv, and tests_state_wise.csv (as done in Practical 7).
+2. Open a worksheet. Drag "Date" (from state_level_daily.csv) into Columns and click the "+" icon on YEAR(Date) until MONTH(Date) appears alongside YEAR(Date).
+3. Drag "Confirmed" (from state_level_daily.csv) into Rows to display the upward case curve.
+4. Switch from the "Data" tab to the "Analytics" tab at the top-left of the sidebar.
+5. Under the Model section, drag "Forecast" and drop it directly onto the chart canvas. Tableau extends the line with a shaded prediction band and adds an Actual vs. Estimate legend.
+
+================================================================================
+PRACTICAL 9: CREATING GEOSPATIAL FEATURE MAPS USING GEOSPATIAL DATA
+================================================================================
+Aim: Build a Region-wise Discount bar chart, a State-wise Sales filled US map, and embed the bar chart inside the map's hover tooltip.
+
+Part A: Region-wise Discount Visualization (Sheet 1)
+1. Connect to "Sample - Superstore.xlsx" and load the Orders table into Sheet 1.
+2. Drag "Discount" to Columns and "Region" to Rows.
+3. Drag "Discount" onto both the Color and Label boxes inside the Marks card, then sort descending.
+
+Part B: State-wise Sales Geospatial Map (Sheet 2)
+1. Open a new worksheet (+) and title it "Part B: State-wise Sales Geospatial Map".
+2. Drag "Longitude (generated)" to Columns and "Latitude (generated)" to Rows.
+3. Drag "State" onto Detail inside the Marks card. (If a "49 unknown" badge appears in the bottom-right, click Map > Edit Locations... in the top menu and set Country/Region to United States.)
+4. Drag "Sales" onto both Color and Label, and drag "State" onto Label.
+
+Part C: Integrating Region-wise Discounts using Tooltips
+1. On Sheet 2, click the "Tooltip" box inside the Marks card.
+2. In the Edit Tooltip window, click Insert > Sheets > Sheet 1 and click OK. Hovering over any state now displays the region discount bar chart inside the tooltip.
+
+================================================================================
+PRACTICAL 10: CREATE DASHBOARD AND STORYTELLING USING TABLEAU
+================================================================================
+Aim: Build six COVID-19 analytical sheets, combine them into an executive dashboard, and present insights using Tableau Stories.
+
+Step 1: Create the Six Analytical Sheets
+Connect the COVID-19 CSV files (state_level_latest.csv, state_level_daily.csv, and tests_state_wise.csv) and build these six sheets:
+1. Sheet 1 - State-wise Confirmed Cases: "Confirmed" in Columns & Color (Red), "State" in Rows, sorted descending.
+2. Sheet 2 - Trend of Positive COVID Cases: Drag "Date" to Columns twice: set the first pill to MONTH(Date) and the second pill to DAY(Date) (keeping Month on the left prevents repeating months inside day columns). Drag "Confirmed" to Rows and set view to Fit Width.
+3. Sheet 3 - State-wise Recovered (Cured) Cases: "Recovered" in Columns & Color (Green), "State" in Rows, sorted descending.
+4. Sheet 4 - State-wise Death Cases: "Deaths" in Columns & Color (Brown/Grey), "State" in Rows, sorted descending.
+5. Sheet 5 - Statewise Positive and Negative Cases: Drag "State" (from tests_state_wise.csv) to Columns, and "Measure Names" + "Measure Values" to Rows. Filter Measure Names to keep Confirmed, Active, Negative, Deaths, and drag Measure Names to Color.
+6. Sheet 6 - State-wise COVID Confirmed Cases (Map): "Longitude (generated)" in Columns, "Latitude (generated)" in Rows, "State" in Detail (set Map > Edit Locations to India if needed), and "Confirmed" in Color.
+
+Step 2: Combine into Dashboard & Build Story
+1. Dashboard: Click "New Dashboard", add a top Text banner ("COVID-19 India Dashboard: Trend and State-wise Analysis"), place the Trend Line and India Map in the middle row, and place the Confirmed, Recovered, and Death bar charts across the bottom row.
+2. Storytelling: Click the "New Story" icon (open-book icon with +) at the bottom toolbar. Drag "Dashboard 1" onto the first story point and add a caption. Click "Blank" under New story point on the left to add separate story slides for your Map and Trend Line with descriptive captions.
+================================================================================
